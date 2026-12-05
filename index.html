@@ -851,12 +851,12 @@
     <h2>⚙️ Paramètres</h2>
   </div>
 
-    <!-- Bannières : événements (image + lien) et offres vedettes, programmables -->
+    <!-- Bannières : événements (image + lien) et offres en vitrine, programmables -->
 <div class="form-card" style="border-bottom-color:#FF6B00;" id="carte-bannieres">
   <h3>🖼️ Bannières</h3>
   <p style="font-size:13px;color:#6B7280;margin-bottom:16px;">
     Une seule bannière s'affiche à la fois dans l'appli, choisie automatiquement :
-    <strong>un événement en cours passe toujours devant une offre vedette</strong> ;
+    <strong>un événement en cours passe toujours devant une offre en vitrine</strong> ;
     à type égal, celle qui se termine le plus tôt. Préparez-les à l'avance avec leurs dates.
     <br><strong>Format : 2:1 (1200x600)</strong> — toute image est mise au format automatiquement.
   </p>
@@ -868,7 +868,7 @@
       <label>Type *</label>
       <div style="display:flex;gap:18px;flex-wrap:wrap;">
         <label style="text-transform:none;font-size:14px;cursor:pointer;"><input type="radio" name="banner-type" value="evenement" checked onchange="basculerTypeBanniere()"> 🎉 Événement (Black Friday, Noël, soldes, message…)</label>
-        <label style="text-transform:none;font-size:14px;cursor:pointer;"><input type="radio" name="banner-type" value="vedette" onchange="basculerTypeBanniere()"> ⭐ Offre vedette</label>
+        <label style="text-transform:none;font-size:14px;cursor:pointer;"><input type="radio" name="banner-type" value="vedette" onchange="basculerTypeBanniere()"> ⭐ Offre en vitrine</label>
       </div>
     </div>
     <div class="form-grid">
@@ -914,9 +914,9 @@
         <small style="color:#9CA3AF;">Secours tant que tous n'ont pas l'appli 1.1 : utilisée seulement s'il n'y a pas de lien.</small>
       </div>
 
-      <!-- Offre vedette -->
+      <!-- Offre en vitrine -->
       <div class="form-group full bloc-vedette" style="display:none;">
-        <label>Offre mise en vedette *</label>
+        <label>Offre mise en vitrine *</label>
         <input type="search" id="banner-featured-search" placeholder="🔍 Rechercher une offre (titre, partenaire…)" oninput="filtrerListeOffres(this.value, 'banner-featured-offer')" style="margin-bottom:6px;">
         <select id="banner-featured-offer">
           <option value="">Choisir une offre…</option>
@@ -925,7 +925,7 @@
       </div>
       <div class="form-group full bloc-vedette" style="display:none;">
         <label>Titre au-dessus de l'offre (facultatif)</label>
-        <input type="text" id="banner-featured-title" placeholder="Ex : ⭐ Offre de la semaine ! (vide = ⭐ Offre vedette)">
+        <input type="text" id="banner-featured-title" placeholder="Ex : ⭐ Offre de la semaine ! (vide = ⭐ Offre en vitrine)">
       </div>
     </div>
     <div class="form-actions">
@@ -5437,12 +5437,12 @@ async function uploadBannerImage(input) {
   await envoyerImagePreparee(input, FORMAT_IMAGE_BANNIERE, 'banner-', { statut: 'banner-upload-status', apercu: 'banner-image-thumb', url: 'banner-image-url' });
 }
 
-/** Id de l'offre actuellement en vedette (bannière active avec featured_offer_id), ou null */
+/** Id de l'offre actuellement en vitrine (bannière active avec featured_offer_id), ou null */
 let idOffreVedette = null;
 
 /**
  * FONCTION : chargerOffreVedette
- * DESCRIPTION : Lit la bannière active pour savoir quelle offre est en vedette dans l'app
+ * DESCRIPTION : Lit la bannière active pour savoir quelle offre est en vitrine dans l'app
  * PARAMÈTRES : aucun
  * RETOURNE : Promise<void>
  * MODIFIE : idOffreVedette
@@ -5456,8 +5456,8 @@ async function chargerOffreVedette() {
 
 /**
  * FONCTION : boutonVedette
- * DESCRIPTION : Bouton ⭐ d'une ligne d'offre : met l'offre en vedette dans l'application,
- *               ou indique qu'elle l'est déjà
+ * DESCRIPTION : Bouton ⭐ d'une ligne d'offre : met l'offre en vitrine dans l'application,
+ *               ou indique qu'elle l'est déjà (une seule offre en vitrine à la fois)
  * PARAMÈTRES :
  *   - o (object) : offre
  * RETOURNE : string — HTML du bouton
@@ -5465,16 +5465,16 @@ async function chargerOffreVedette() {
  */
 function boutonVedette(o) {
   if (o.id === idOffreVedette) {
-    return `<button class="btn-edit" style="background:#FF6B00;color:white;border-color:#FF6B00;cursor:default;" title="Cette offre est en vedette dans l'application" disabled>⭐ Vedette</button>`;
+    return `<button class="btn-edit" style="background:#FF6B00;color:white;border-color:#FF6B00;cursor:default;" title="Cette offre est en vitrine dans l'application" disabled>⭐ En Vitrine</button>`;
   }
   if (!o.active || o.deleted_at) return '';
-  return `<button class="btn-edit" onclick="mettreEnVedette('${o.id}')" title="Mettre cette offre en vedette sur l'accueil de l'application">☆ Vedette</button>`;
+  return `<button class="btn-edit" onclick="mettreEnVedette('${o.id}')" title="Mettre cette offre en vitrine sur l'accueil de l'application">☆ En Vitrine</button>`;
 }
 
 /**
  * FONCTION : mettreEnVedette
- * DESCRIPTION : Met une offre en vedette en un clic : réutilise sa bannière « vedette » si elle existe,
- *               sinon la crée, la met en service sans dates et met en pause les autres vedettes.
+ * DESCRIPTION : Met une offre en vitrine en un clic : réutilise sa bannière « vitrine » si elle existe,
+ *               sinon la crée, la met en service sans dates et met en pause les autres vitrines.
  *               Un événement en cours reste affiché devant elle.
  * PARAMÈTRES :
  *   - idOffre (string) : UUID de l'offre
@@ -5484,7 +5484,7 @@ function boutonVedette(o) {
 async function mettreEnVedette(idOffre) {
   const offre = allOffers.find(o => o.id === idOffre);
   if (!offre) return;
-  if (!confirm(`Mettre « ${offre.title} » en vedette sur l'accueil de l'application ?\n\nLes autres offres vedettes seront mises en pause (elles restent sauvegardées). Un événement en cours (Black Friday, Noël…) reste affiché en priorité.`)) return;
+  if (!confirm(`Mettre « ${offre.title} » en vitrine sur l'accueil de l'application ?\n\nLes autres offres en vitrine seront mises en pause (elles restent sauvegardées). Un événement en cours (Black Friday, Noël…) reste affiché en priorité.`)) return;
 
   const vedettes = await supabaseQuery('banners', { select: 'id,featured_offer_id,en_service', filter: 'type=eq.vedette' });
   for (const b of (Array.isArray(vedettes) ? vedettes : [])) {
@@ -5494,11 +5494,12 @@ async function mettreEnVedette(idOffre) {
   if (existante) {
     await supabaseUpdate('banners', existante.id, { en_service: true, debut: null, fin: null });
   } else {
-    await supabaseInsert('banners', { name: `Vedette — ${offre.title}`, type: 'vedette', featured_offer_id: idOffre, featured_title: '⭐ Offre vedette', en_service: true, active: false });
+    await supabaseInsert('banners', { name: `Vitrine — ${offre.title}`, type: 'vedette', featured_offer_id: idOffre, featured_title: '⭐ Offre en vitrine', en_service: true, active: false });
   }
   const affichee = await choisirBanniereAffichee();
-  addLog('⭐ Offre mise en vedette', offre.title);
-  showAlert(affichee && !affichee.startsWith('Vedette') ? `⭐ Vedette enregistrée. Elle s'affichera après l'événement en cours (« ${affichee} »).` : '⭐ Offre en vedette sur l\'accueil.', 'success', 0);
+  addLog('⭐ Offre mise en vitrine', offre.title);
+  // Ancien préfixe « Vedette — » gardé en plus de « Vitrine — » pour les bannières créées avant ce renommage
+  showAlert(affichee && !affichee.startsWith('Vitrine') && !affichee.startsWith('Vedette') ? `⭐ Vitrine enregistrée. Elle s'affichera après l'événement en cours (« ${affichee} »).` : '⭐ Offre en vitrine sur l\'accueil.', 'success', 0);
   await chargerOffreVedette();
   if (document.getElementById('search-offers')) filterOffers();
 }
@@ -5608,7 +5609,7 @@ function formaterDateCourte(iso) {
 
 /**
  * FONCTION : saveBanner
- * DESCRIPTION : Crée ou modifie une bannière (événement ou offre vedette) après vérification
+ * DESCRIPTION : Crée ou modifie une bannière (événement ou offre en vitrine) après vérification
  *               des champs, puis recalcule la bannière affichée
  * PARAMÈTRES : aucun (lit le formulaire #formulaire-banniere)
  * RETOURNE : Promise<void>
@@ -5634,10 +5635,10 @@ async function saveBanner() {
       offer_id: valeur('banner-offer-id') || null, featured_offer_id: null, featured_title: null, debut, fin };
   } else {
     const idOffre = valeur('banner-featured-offer');
-    if (!idOffre) { showAlert('❌ Choisissez l\'offre à mettre en vedette', 'error', 0); return; }
+    if (!idOffre) { showAlert('❌ Choisissez l\'offre à mettre en vitrine', 'error', 0); return; }
     const offre = allOffers.find(o => o.id === idOffre);
-    donnees = { name: valeur('banner-name') || `Vedette — ${offre ? offre.title : ''}`, type, featured_offer_id: idOffre,
-      featured_title: valeur('banner-featured-title') || '⭐ Offre vedette', image_url: null, lien_url: null, message: null, offer_id: null, debut, fin };
+    donnees = { name: valeur('banner-name') || `Vitrine — ${offre ? offre.title : ''}`, type, featured_offer_id: idOffre,
+      featured_title: valeur('banner-featured-title') || '⭐ Offre en vitrine', image_url: null, lien_url: null, message: null, offer_id: null, debut, fin };
   }
 
   let ok;
@@ -5723,7 +5724,7 @@ function statutBanniere(b, affichee) {
     const o = allOffers.find(x => x.id === b.featured_offer_id);
     if (!o || !o.active || o.deleted_at) return { texte: '⚠️ Offre inactive', couleur: '#B45309', fond: '#FEF3C7' };
   }
-  // Vedette cachée par un événement : l'appli (1.1) la montre dans « Offres du moment »
+  // Offre en vitrine cachée par un événement : l'appli (1.1) la montre dans « Offres du moment »
   if (b.type === 'vedette' && affichee && affichee.type === 'evenement') {
     return { texte: '✨ Dans « Offres du moment » (en attente de la fin de l\'événement)', couleur: '#1E40AF', fond: '#DBEAFE' };
   }
@@ -6734,7 +6735,7 @@ function rendreDetailOffre(offer) {
   const perimeeBadge = estPerimee(offer)
     ? ` <span class="badge badge-red" title="Expirée le ${formaterDateHeure(offer.expires_at)}">⚠️ Périmée</span>` : '';
   const vedetteAccueilBadge = offer.id === idOffreVedette
-    ? ' <span class="badge badge-orange">⭐ Vedette (bannière accueil)</span>' : '';
+    ? ' <span class="badge badge-orange">⭐ En Vitrine (bannière accueil)</span>' : '';
 
   return `
     <div style="display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;">
