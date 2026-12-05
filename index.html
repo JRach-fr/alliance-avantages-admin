@@ -362,7 +362,7 @@
       <option value="active">Actives</option>
       <option value="inactive">Inactives</option>
       <option value="flash">Flash</option>
-      <option value="new">Nouvelles</option>
+      <option value="new">En vedette</option>
       <option value="expired">⚠️ Périmées</option>
       <!-- E-cartes retiré des statuts (26/10/2026) : utiliser le filtre catégorie « E-cartes cadeaux » -->
     </select>
@@ -379,7 +379,7 @@
               <th>Ville</th>
               <th>Réduction</th>
               <th>Flash</th>
-              <th>Nouveau</th>
+              <th title="Affichée dans « Offres du moment » sur l'accueil de l'appli">En vedette</th>
               <th>E-carte</th>
               <th>Statut</th>
               <th>Actions</th>
@@ -467,7 +467,7 @@
                 <input type="checkbox" id="new-flash"> Vente Flash
               </label>
               <label class="toggle-item">
-                <input type="checkbox" id="new-is-new" checked> Nouveau
+                <input type="checkbox" id="new-is-new" checked> En vedette
               </label>
               <label class="toggle-item">
                 <input type="checkbox" id="new-active" checked> Actif
@@ -1263,43 +1263,20 @@
   </div>
 </div>
 
-<!-- MODAL APERÇU OFFRE MOBILE -->
+<!-- MODAL DÉTAIL OFFRE -->
 <!--
-  COMPOSANT  : Modal aperçu mobile
-  DESCRIPTION : Affiche une offre telle qu'elle apparaît sur l'application mobile
-                Même rendu que la fiche du simulateur (rendreFicheOffreMobile)
-  DÉCLENCHÉ  : Au clic sur le titre d'une offre dans le tableau des offres
+  COMPOSANT  : Modal détail de l'offre
+  DESCRIPTION : Affiche toutes les informations d'une offre (champs de la table offers),
+                pour l'admin — à ne pas confondre avec le rendu de l'appli (voir Simulateur)
+  DÉCLENCHÉ  : Au clic sur le titre d'une offre (tableau de bord ou onglet Offres)
 -->
 <div class="modal-overlay" id="offer-preview-modal">
-  <div class="modal" style="max-width:420px;">
+  <div class="modal" style="max-width:600px;">
     <div class="modal-header">
-      <h3>📱 Aperçu mobile</h3>
+      <h3>Détail de l'offre</h3>
       <button class="modal-close" onclick="closeOfferPreview()">×</button>
     </div>
-    <div style="
-      width:320px;
-      margin:0 auto;
-      background:#111;
-      border-radius:32px;
-      padding:10px;
-      box-shadow:0 12px 40px rgba(0,0,0,0.3);
-    ">
-      <div style="
-        width:100%;
-        background:#F4F6FB;
-        border-radius:24px;
-        overflow:hidden;
-      ">
-        <!-- Barre statut -->
-        <div style="background:#FFFFFF;padding:6px 14px;display:flex;justify-content:space-between;">
-          <span style="font-size:10px;font-weight:600;">15:00</span>
-          <span style="font-size:10px;">📶 🔋</span>
-        </div>
-        <!-- Fiche offre : même rendu que l'écran offre de l'app (rendreFicheOffreMobile) -->
-        <div id="offer-preview-content" style="height:560px;display:flex;flex-direction:column;background:#FFFFFF;">
-        </div>
-      </div>
-    </div>
+    <div id="offer-preview-content"></div>
   </div>
 </div>
 
@@ -1374,7 +1351,7 @@
         <label>Options</label>
         <div class="toggle-group">
           <label class="toggle-item"><input type="checkbox" id="edit-flash"> Flash</label>
-          <label class="toggle-item"><input type="checkbox" id="edit-is-new"> Nouveau</label>
+          <label class="toggle-item"><input type="checkbox" id="edit-is-new"> En vedette</label>
           <label class="toggle-item"><input type="checkbox" id="edit-active"> Actif</label>
         </div>
       </div>
@@ -3717,7 +3694,7 @@ function togglePassword() {
     const tbody = document.getElementById('dashboard-table');
     tbody.innerHTML = horsPoubelle.slice(0, 10).map(o => {
       const cat = allCategories.find(c => c.id === o.category_id);
-      return `<tr${styleLigneOffre(o)} class="ligne-cliquable" onclick="openOfferPreview('${o.id}')" title="Voir l'aperçu de l'offre">
+      return `<tr${styleLigneOffre(o)} class="ligne-cliquable" onclick="openOfferPreview('${o.id}')" title="Voir le détail de l'offre">
         <td><strong style="color:#003189;">${o.title}</strong>${badgePerimee(o)}${badgeTelephone(o)}</td>
         <td>${o.partner_name}</td>
         <td>${cat ? cat.icon + ' ' + cat.label : '-'}</td>
@@ -3928,7 +3905,7 @@ function togglePassword() {
           </label>
         </td>
         <td>
-          <label style="cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;">
+          <label style="cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;" title="En vedette dans « Offres du moment » sur l'accueil de l'appli">
             <input type="checkbox" ${o.is_new ? 'checked' : ''} onchange="toggleField('${o.id}', 'is_new', this.checked)">
             ✨
           </label>
@@ -4297,7 +4274,7 @@ function libelleBascule(field, value) {
   const libelles = {
     active:   ['✅ Offre activée', '⛔ Offre désactivée'],
     flash:    ['⚡ Vente flash activée', '⚡ Vente flash retirée'],
-    is_new:   ['✨ Marquée « nouveauté »', '✨ Nouveauté retirée'],
+    is_new:   ['✨ Mise en vedette sur l\'accueil', '✨ Retirée de la mise en vedette'],
     is_ecard: ['🎁 Marquée e-carte', '🎁 E-carte retirée'],
   };
   const l = libelles[field];
@@ -4320,7 +4297,7 @@ function decrireModifications(avant, apres) {
     title: 'titre', description: 'description', discount: 'réduction', city: 'ville',
     partner_name: 'partenaire', partner_url: 'lien', promo_code: 'code promo',
     image_url: 'image', expires_at: 'expiration', category_id: 'catégorie',
-    subcategory_id: 'sous-catégorie', flash: 'flash', is_new: 'nouveauté',
+    subcategory_id: 'sous-catégorie', flash: 'flash', is_new: 'en vedette',
     active: 'statut', is_ecard: 'e-carte',
   };
   const norm = v => (v === null || v === undefined) ? '' : String(v);
@@ -6738,9 +6715,73 @@ function offresSimilaires(offer, offres) {
 }
 
 /**
+ * FONCTION : rendreDetailOffre
+ * DESCRIPTION : Construit le HTML listant toutes les informations d'une offre
+ *               (vue admin — différente du rendu dans l'appli, voir rendreFicheOffreMobile)
+ * PARAMÈTRES :
+ *   - offer (object) : offre issue de la table offers
+ * RETOURNE : string — HTML du détail
+ * MODIFIE : rien
+ */
+function rendreDetailOffre(offer) {
+  const cat = allCategories.find(c => c.id === offer.category_id) || null;
+  const sousCat = allSubcategories.find(s => s.id === offer.subcategory_id) || null;
+  const champ = (label, valeur) => `
+    <div class="form-group">
+      <label>${label}</label>
+      <div style="font-size:14px;color:#111827;">${valeur}</div>
+    </div>`;
+  const perimeeBadge = estPerimee(offer)
+    ? ` <span class="badge badge-red" title="Expirée le ${formaterDateHeure(offer.expires_at)}">⚠️ Périmée</span>` : '';
+  const vedetteAccueilBadge = offer.id === idOffreVedette
+    ? ' <span class="badge badge-orange">⭐ Vedette (bannière accueil)</span>' : '';
+
+  return `
+    <div style="display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;">
+      ${offer.image_url ? `<img src="${offer.image_url}" alt="" style="width:180px;height:101px;object-fit:cover;border-radius:10px;flex-shrink:0;">` : ''}
+      <div style="flex:1;min-width:200px;">
+        <div style="font-size:18px;font-weight:700;color:#001F5E;">${echapperHtml(offer.title)}</div>
+        <div style="color:#6B7280;font-size:14px;margin:2px 0 10px;">${echapperHtml(offer.partner_name || '')}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          ${offer.active ? '<span class="badge badge-green">Actif</span>' : '<span class="badge badge-red">Inactif</span>'}
+          ${offer.flash ? '<span class="badge badge-orange">⚡ Flash</span>' : ''}
+          ${offer.is_new ? '<span class="badge" style="background:#DBEAFE;color:#1E40AF;">✨ En vedette (accueil)</span>' : ''}
+          ${offer.is_ecard ? '<span class="badge" style="background:#F3E8FF;color:#7C3AED;">🎁 E-carte</span>' : ''}
+          ${offer.origine === 'telephone' ? '<span class="badge" style="background:#F3F4F6;color:#374151;">📱 Depuis le téléphone</span>' : ''}
+          ${perimeeBadge}${vedetteAccueilBadge}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-grid" style="margin-bottom:16px;">
+      ${champ('Réduction', offer.discount ? echapperHtml(offer.discount) : '—')}
+      ${champ('Ville / disponibilité', offer.city ? echapperHtml(offer.city) : '—')}
+      ${champ('Catégorie', cat ? `${cat.icon} ${echapperHtml(cat.label)}` : '—')}
+      ${champ('Sous-catégorie', sousCat ? echapperHtml(sousCat.label) : '—')}
+      ${champ('Code promo', offer.promo_code ? echapperHtml(offer.promo_code) : '—')}
+      ${champ('Lien partenaire', offer.partner_url ? `<a href="${offer.partner_url}" target="_blank" rel="noopener" style="color:#003189;word-break:break-all;">${echapperHtml(offer.partner_url)}</a>` : '—')}
+      ${champ('Date de fin', offer.expires_at ? formaterDateHeure(offer.expires_at) : 'Sans date de fin')}
+      ${champ('Créée le', formaterDateHeure(offer.created_at))}
+    </div>
+
+    <div class="form-group full" style="margin-bottom:16px;">
+      <label>Description</label>
+      <div style="font-size:14px;color:#111827;white-space:pre-line;">${echapperHtml(offer.description || '—')}</div>
+    </div>
+
+    <div style="font-size:11px;color:#9CA3AF;margin-bottom:20px;">Identifiant : ${offer.id}</div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-edit" onclick="closeOfferPreview();openEdit('${offer.id}')">✏️ Modifier</button>
+      ${boutonVedette(offer)}
+    </div>
+  `;
+}
+
+/**
  * FONCTION : openOfferPreview
- * DESCRIPTION : Ouvre la modal d'aperçu mobile pour une offre, avec exactement le rendu
- *               de la fiche offre de l'application (voir rendreFicheOffreMobile)
+ * DESCRIPTION : Ouvre la modal de détail d'une offre, avec toutes ses informations
+ *               (vue admin — voir rendreDetailOffre)
  * PARAMÈTRES :
  *   - id (string) : UUID de l'offre à afficher
  * RETOURNE : rien
@@ -6749,19 +6790,13 @@ function offresSimilaires(offer, offres) {
 function openOfferPreview(id) {
   const offer = allOffers.find(o => o.id === id);
   if (!offer) return;
-  const categorie = allCategories.find(c => c.id === offer.category_id) || null;
-  const content = document.getElementById('offer-preview-content');
-  content.innerHTML = rendreFicheOffreMobile(offer, categorie, offresSimilaires(offer, allOffers), {
-    echelle: 300 / 400,              // écran de la modal : 300 px pour ~400 px dans l'app
-    onRetour: 'closeOfferPreview()',
-    onSimilaire: 'openOfferPreview',
-  });
+  document.getElementById('offer-preview-content').innerHTML = rendreDetailOffre(offer);
   document.getElementById('offer-preview-modal').classList.add('open');
 }
 
 /**
  * FONCTION : closeOfferPreview
- * DESCRIPTION : Ferme la modal d'aperçu mobile
+ * DESCRIPTION : Ferme la modal de détail de l'offre
  * PARAMÈTRES : aucun
  * RETOURNE : rien
  * MODIFIE : classe CSS de #offer-preview-modal
